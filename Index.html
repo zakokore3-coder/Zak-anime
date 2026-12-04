@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAK ANIME — Plateforme Officielle VF</title>
+    <script src="https://tailwindcss.com"></script>
+    <script src="https://cinetpay.com"></script>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        @import url('https://googleapis.com');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #09090b; color: #f4f4f5; }
+        .glass { background: rgba(24, 24, 27, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .gradient-text { background: linear-gradient(135deg, #a855f7, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- NAVBAR -->
+    <nav class="sticky top-0 z-40 glass border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('accueil')">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center font-extrabold text-white shadow-lg shadow-purple-500/20">
+                    ☻
+                </div>
+                <span class="font-extrabold text-xl tracking-tight">ZAK <span class="text-purple-400">ANIME</span></span>
+            </div>
+
+            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-zinc-400">
+                <button onclick="navigate('accueil')" id="nav-accueil" class="nav-link text-white hover:text-purple-400 transition">Accueil</button>
+                <button onclick="navigate('catalogue')" id="nav-catalogue" class="nav-link hover:text-purple-400 transition">Catalogue</button>
+                <button onclick="navigate('compte')" id="nav-compte" class="nav-link hover:text-purple-400 transition flex items-center gap-2">
+                    Mon Pass <span id="sub-badge" class="bg-purple-600 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="accessAdmin()" id="nav-admin" class="nav-link hover:text-purple-400 transition">Administration</button>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button id="auth-nav-btn" onclick="openAuthModal()" class="text-xs font-bold bg-zinc-800 hover:bg-zinc-700 px-3.5 py-2 rounded-lg transition">
+                    Connexion
+                </button>
+                <button onclick="navigate('compte')" class="bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition shadow-lg shadow-purple-600/20">
+                    <span id="nav-price">0</span> FCFA
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- VUE 1 : ACCUEIL -->
+        <section id="view-accueil" class="space-y-16">
+            <div class="relative rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800 p-8 md:p-16">
+                <div class="absolute inset-0 bg-gradient-to-r from-purple-900/40 via-zinc-900/90 to-zinc-950 pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl space-y-6">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        ⚡ STREAMING OFFICIEL · 100% VF · WAVE & MOBILE MONEY
+                    </span>
+                    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
+                        Ton univers anime <br><span class="gradient-text">commence ici.</span>
+                    </h1>
+                    <p class="text-zinc-400 text-lg leading-relaxed">
+                        Compose ton abonnement à la carte dès 1 000 FCFA/mois. Regarde tes séries préférées en Full HD VF sur mobile, tablette et PC.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="navigate('catalogue')" class="bg-white text-zinc-950 hover:bg-zinc-200 font-bold px-6 py-3.5 rounded-xl transition">
+                            Explorer le catalogue
+                        </button>
+                        <button onclick="navigate('compte')" class="glass hover:bg-zinc-800 text-white font-bold px-6 py-3.5 rounded-xl transition">
+                            Composer mon pass
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex items-end justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold flex items-center gap-2">⚡ À découvrir</h2>
+                        <p class="text-zinc-400 text-sm">Clique sur une fiche pour lancer l'épisode 1 gratuit</p>
+                    </div>
+                    <button onclick="navigate('catalogue')" class="text-sm font-semibold text-purple-400 hover:text-purple-300">Tout voir →</button>
+                </div>
+                <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- VUE 2 : CATALOGUE -->
+        <section id="view-catalogue" class="hidden space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-extrabold">Catalogue VF</h1>
+                    <p class="text-zinc-400 text-sm">1 000 FCFA / série / mois · Épisode 1 gratuit sur chaque série</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <input type="text" id="search-input" oninput="renderCatalogue()" placeholder="Rechercher un animé..." class="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-purple-500">
+                    <select id="genre-filter" onchange="renderCatalogue()" class="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-purple-500">
+                        <option value="ALL">Tous les genres</option>
+                        <option value="Action">Action</option>
+                        <option value="Fantaisie">Fantaisie</option>
+                        <option value="Aventure">Aventure</option>
+                        <option value="Mystère">Mystère</option>
+                        <option value="École">École</option>
+                    </select>
+                </div>
+            </div>
+            <div id="catalogue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- VUE 3 : MON COMPTE & PAIEMENT -->
+        <section id="view-compte" class="hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-3xl font-extrabold">Mon Abonnement Sur Mesure</h1>
+                            <p id="user-welcome" class="text-zinc-400 text-sm">Connecte-toi pour sauvegarder ton pass sur tous tes appareils.</p>
+                        </div>
+                        <button id="logout-btn" onclick="logoutUser()" class="hidden text-xs text-red-400 hover:underline">Déconnexion</button>
+                    </div>
+                    <div id="my-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Récapitulatif & Paiement -->
+                <div class="glass rounded-2xl p-6 h-fit space-y-6">
+                    <h3 class="text-xl font-bold border-b border-zinc-800 pb-4">Résumé du Pass</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between text-zinc-400">
+                            <span>Séries sélectionnées</span>
+                            <span id="summary-count" class="text-white font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between text-zinc-400">
+                            <span>Tarif unitaire</span>
+                            <span>1 000 FCFA</span>
+                        </div>
+                        <div class="border-t border-zinc-800 pt-3 flex justify-between text-lg font-extrabold">
+                            <span>Total mensuel</span>
+                            <span class="text-purple-400"><span id="summary-total">0</span> FCFA</span>
+                        </div>
+                    </div>
+
+                    <button onclick="checkout()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white font-bold py-3.5 rounded-xl transition shadow-lg">
+                        Payer avec Wave / Orange / MTN
+                    </button>
+                    <p class="text-xs text-zinc-500 text-center">Paiement sécurisé via CinetPay. Déblocage immédiat des épisodes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 4 : ADMINISTRATION (PROTÉGÉE) -->
+        <section id="view-admin" class="hidden max-w-2xl mx-auto space-y-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-extrabold">Administration Catalogue</h1>
+                    <p class="text-zinc-400 text-sm">Ajoute un animé et son lien vidéo MP4 / HLS.</p>
+                </div>
